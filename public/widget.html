@@ -74,6 +74,9 @@
   textarea.paste:focus { border-color: var(--brand); outline: none; }
   .hint { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
   .submit-row { margin-top: 16px; }
+  .consent { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink); cursor: pointer; }
+  .consent input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
+  .consent a { color: var(--brand); }
   .trust { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
   .trust span { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -238,6 +241,12 @@
       <p class="hint">Un producto por línea, con la cantidad adelante.</p>
     </div>
 
+    <!-- Permiso explícito antes de mandar la lista a la IA (App Store 5.1.2(i)). No sacar sin revisar la ficha de la app. -->
+    <label class="consent" for="ai-consent">
+      <input type="checkbox" id="ai-consent" />
+      <span>Acepto que mi lista se envíe a Anthropic (Claude), un servicio externo de inteligencia artificial, para leerla y armar el presupuesto. Si tiene el nombre del alumno u otros datos personales, tapalos antes. <a href="https://librerialerma.com.ar/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a></span>
+    </label>
+
     <div class="alert alert-error" id="input-error" role="alert" hidden></div>
 
     <div class="submit-row">
@@ -400,8 +409,15 @@
   // ─── Envío y progreso real (Server-Sent Events) ──────────────
   $("#submit").onclick = submit;
 
+  $("#ai-consent").onchange = hideInputError;
+
   async function submit() {
     hideInputError();
+    if (!$("#ai-consent").checked) {
+      showInputError("Para armar el presupuesto, marcá la casilla para aceptar que la inteligencia artificial lea tu lista.");
+      $("#ai-consent").focus();
+      return;
+    }
     const fd = new FormData();
     if (state.tab === "paste") fd.append("texto", $("#paste").value);
     else for (const f of state.files) fd.append("lista", await shrink(f), f.name);
